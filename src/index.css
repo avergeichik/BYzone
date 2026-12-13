@@ -4,13 +4,118 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps anchored sections clear of the fixed top app bar. */
+  scroll-padding-top: 4rem;
 }
 
 body {
-  margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  @apply bg-surface font-sans text-on-surface antialiased;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Headlines: the narrow, heavy cut of Roboto Flex, like site signage. */
+  .display {
+    font-stretch: 78%;
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  /* Material state layer. Pair with a button variant, or use on its own. */
+  .state {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .state::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .state:hover::after { opacity: 0.08; }
+  .state:focus-visible::after,
+  .state:active::after { opacity: 0.12; }
+
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[15px] font-semibold;
+  }
+  .btn-filled { @apply bg-primary text-white hover:shadow-e1; }
+  .btn-green { @apply bg-secondary text-white hover:shadow-e1; }
+  .btn-outlined { @apply border border-outline text-primary; }
+  .btn-light { @apply bg-white text-ink hover:shadow-e1; }
+
+  /* Outlined text field with a floating label. */
+  .field { @apply relative; }
+  .field > input,
+  .field > textarea,
+  .field > select {
+    @apply block w-full rounded border border-outline bg-transparent px-4 py-4 text-base text-on-surface outline-none;
+  }
+  .field > input:focus,
+  .field > textarea:focus,
+  .field > select:focus {
+    border-color: theme('colors.primary.DEFAULT');
+    box-shadow: inset 0 0 0 1px theme('colors.primary.DEFAULT');
+  }
+  .field > label {
+    @apply pointer-events-none absolute left-3 top-0 -translate-y-1/2 bg-white px-1 text-xs text-on-surface-variant transition-all;
+  }
+  .field > input:placeholder-shown:not(:focus) + label,
+  .field > textarea:placeholder-shown:not(:focus) + label {
+    @apply top-7 text-base;
+  }
+  .field > input:focus + label,
+  .field > textarea:focus + label,
+  .field > select:focus + label {
+    @apply text-primary;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid theme('colors.secondary');
+  outline-offset: 2px;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.18;
+  pointer-events: none;
+  transform: scale(0);
+  animation: ripple 0.5s ease-out forwards;
+}
+@keyframes ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* The cut line in the opening drawing. */
+.cut-line { animation: march 0.8s linear infinite; }
+@keyframes march {
+  to { stroke-dashoffset: -22; }
+}
+
+/* Parts of the drawings ease between states. */
+.part {
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+}
+
+dialog::backdrop { background: rgba(5, 12, 26, 0.7); }
+html:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

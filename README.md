@@ -1,7 +1,7 @@
 # BYzone construction
 
-Marketing site for BYzone construction — handyman work, windows and doors
-installation, and home renovation in the Ottawa area.
+Marketing site for BYzone construction — custom windows, entry doors, patio
+doors and egress windows in the Ottawa area.
 
 - Live: https://avergeichik.github.io/BYzone/
 - Target domain: byzoneconstruction.ca (transfer pending)
@@ -80,10 +80,16 @@ worker/                        Cloudflare Worker behind the quote form,
 
 ## Things that will trip you up
 
-**The `<head>` lives in `Home.jsx`, not `index.html`.** The prerender replaces
-the template's `<title>` and meta tags with Helmet's, and hydration does it
-again in the browser. Editing `index.html` alone changes nothing a visitor
-sees. Keep the two in step anyway so the template is not misleading.
+**The `<head>` lives in the route components, not `index.html`.** `Home.jsx`
+and `ServicePage.jsx` each set their own title, description, canonical URL and
+structured data through Helmet. The template deliberately has no description:
+a copy there would sit in every page next to the real one, and on the service
+pages it would be the wrong one.
+
+**Pages are listed in two places.** A new service page needs an entry in
+`src/services.js` (which also adds its route and its link) and in
+`additionalPrerenderRoutes` in `vite.config.mjs`, plus a line in
+`public/sitemap.xml`.
 
 **`VITE_BASE` must match where the site is served.** The build writes absolute
 asset paths. A build made for `/` and published to `/BYzone/` loads its HTML

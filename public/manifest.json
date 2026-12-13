@@ -1,6 +1,6 @@
 {
   "short_name": "BYzone",
-  "name": "BYzone construction — Windows & Doors, Handyman, Home Renovation",
+  "name": "BYzone construction — Custom Windows & Doors",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#1B3A6B",
+  "theme_color": "#0F3F86",
   "background_color": "#ffffff"
 }

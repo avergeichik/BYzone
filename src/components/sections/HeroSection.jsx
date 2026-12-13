@@ -1,105 +1,85 @@
 import React from 'react';
-import { FaPhone, FaInstagram, FaArrowDown } from 'react-icons/fa';
+import { FaInstagram } from 'react-icons/fa';
+import { MdCall, MdStar } from 'react-icons/md';
 
-import { SIZES } from '../../imageSizes';
+import { INSTAGRAM_URL, PHONE_HREF, QUALITY_SLOGAN } from '../../contact';
+import useReviews from '../../useReviews';
+
+const BASE = import.meta.env.BASE_URL;
 
 const HeroSection = () => {
-  const scrollTo = (id) => {
-    const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const reviews = useReviews();
 
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center bg-gray-900 overflow-hidden"
-      style={{
-        backgroundImage: `url('${import.meta.env.BASE_URL}hero.webp')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      {/* Dark charcoal overlay — contrasts with logo's blue + green */}
-      <div className="absolute inset-0 bg-gray-900/85" />
-
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-20 pb-16">
-        {/* Logo */}
-        <div className="flex justify-center mb-8">
-          <img
-            src={`${import.meta.env.BASE_URL}logo-transparent-bg.png`}
-            alt="BYzone construction"
-            width={SIZES.logo.width}
-            height={SIZES.logo.height}
-            className="h-28 w-auto drop-shadow-xl"
-          />
-        </div>
-
-        <p className="text-brand-green font-semibold text-sm uppercase tracking-widest mb-4">
+    <section id="home" className="grid pt-16 lg:min-h-[min(100svh,60rem)] lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="flex flex-col justify-center px-5 py-10 sm:px-8 lg:py-8 lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))] lg:pr-12">
+        <p className="w-fit rounded-lg bg-secondary-container px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-on-secondary-container">
           Trusted family-owned business
         </p>
-
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-6">
-          Customized Windows and Doors<br />
-          Services &amp; Installation<br />
-          <span className="text-gray-300">Home Renovation and Repairs</span>
+        <h1 className="display mt-5 text-[clamp(2.75rem,min(6.6vw,9.5svh),6.25rem)] text-ink">
+          Custom Windows &amp; Doors <span className="text-primary">Installation &amp; Services</span>
         </h1>
-
-        <p className="text-lg sm:text-xl text-gray-200 max-w-2xl mx-auto mb-3 leading-relaxed">
-          BYzone construction helps homeowners with reliable interior and exterior repairs, home improvement,
-          and professional windows and doors work.
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-surface-variant">
+          BYzone Construction helps homeowners enhance the beauty, comfort, and energy efficiency
+          of their homes through custom window and door solutions, professional installation, and
+          exceptional craftsmanship.
         </p>
+        <p className="display mt-6 text-4xl text-secondary sm:text-5xl">{QUALITY_SLOGAN}</p>
 
-        <p className="text-base text-gray-400 mb-10 font-medium">
-          Simple. Clean. Professional. Local service you can trust.
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <button
-            onClick={() => scrollTo('contact')}
-            className="w-full sm:w-auto px-8 py-4 rounded-lg text-base font-bold text-white bg-brand-green hover:bg-brand-green-light transition-colors duration-200 shadow-lg"
-          >
-            Get a Free Quote
-          </button>
-
-          <button
-            onClick={() => scrollTo('gallery')}
-            className="w-full sm:w-auto px-8 py-4 rounded-lg text-base font-bold text-gray-900 bg-white hover:bg-gray-100 transition-colors duration-200 shadow-lg"
-          >
-            View Our Work
-          </button>
-
-          <a
-            href="https://www.instagram.com/BYZONE_CONSTRUCTION/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 rounded-lg text-base font-bold text-white border-2 border-white/40 hover:border-white hover:bg-white/10 transition-colors duration-200"
-          >
-            <FaInstagram size={18} />
-            Follow on Instagram
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="#contact" className="state btn btn-green !h-14 !px-6 !text-base sm:!px-8">Get a Free Quote</a>
+          <a href="#work" className="state btn btn-outlined !h-14 !px-6 !text-base sm:!px-8">View Our Work</a>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-2">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="state inline-flex h-11 items-center gap-2 rounded-full px-4 font-semibold text-primary">
+            <FaInstagram size={18} aria-hidden="true" /> Follow on Instagram
+          </a>
+          <a href={PHONE_HREF} className="state inline-flex h-11 items-center gap-2 rounded-full px-4 font-semibold text-primary">
+            <MdCall size={18} aria-hidden="true" /> Call us for a free estimate
           </a>
         </div>
 
-        {/* Phone CTA */}
-        <div className="mt-8">
-          <a
-            href="tel:+15879986760"
-            className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors duration-200 text-sm"
-          >
-            <FaPhone size={14} />
-            <span>Call us for a free estimate</span>
-          </a>
-        </div>
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-outline-variant pt-6 sm:grid-cols-3">
+          <div>
+            <dt className="text-sm text-on-surface-variant">Experience</dt>
+            <dd className="font-semibold">15+ years</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-on-surface-variant">Coverage</dt>
+            <dd className="font-semibold">Fully insured, WSIB registered</dd>
+          </div>
+          {reviews?.rating ? (
+            <div>
+              <dt className="text-sm text-on-surface-variant">Google rating</dt>
+              <dd className="flex items-center gap-1 font-semibold">
+                <MdStar size={20} className="text-[#E8A100]" aria-hidden="true" />
+                <a href="#reviews" className="underline underline-offset-4">
+                  {reviews.rating.toFixed(1)} from {reviews.total} reviews
+                </a>
+              </dd>
+            </div>
+          ) : (
+            <div>
+              <dt className="text-sm text-on-surface-variant">Based in</dt>
+              <dd className="font-semibold">Ottawa, Ontario</dd>
+            </div>
+          )}
+        </dl>
       </div>
 
-      {/* Scroll indicator */}
-      <button
-        onClick={() => scrollTo('about')}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/50 hover:text-white transition-colors duration-200 animate-bounce"
-        aria-label="Scroll down"
-      >
-        <FaArrowDown size={20} />
-      </button>
+      <figure className="relative min-h-[26rem] sm:min-h-[34rem] lg:min-h-0">
+        <img
+          src={`${BASE}gallery/full/gallery-01.webp`}
+          alt="White bay window with a sloped seat board on a painted brick bungalow"
+          width="1050"
+          height="1400"
+          fetchpriority="high"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
+        />
+        <figcaption className="absolute bottom-0 left-0 bg-ink px-5 py-3 text-sm font-medium text-white">
+          Bay window with a sloped seat board, one of our installs
+        </figcaption>
+      </figure>
     </section>
   );
 };

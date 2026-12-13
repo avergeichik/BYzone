@@ -1,81 +1,51 @@
-import React from "react";
-import { FaInstagram, FaPhone, FaEnvelope } from "react-icons/fa";
+import React from 'react';
 
-import { SIZES } from "../imageSizes";
+import useSectionHref from '../useSectionHref';
+import { SERVICES } from '../services';
+import { AREAS, QUALITY_SLOGAN, EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, NAV_ITEMS, PHONE_DISPLAY, PHONE_HREF } from '../contact';
+
+const link = 'underline-offset-4 hover:text-white hover:underline';
+
+const BASE = import.meta.env.BASE_URL;
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
-
+  const href = useSectionHref();
   return (
-    <footer className="bg-gray-900 text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Brand */}
-          <div>
-            <img src={`${import.meta.env.BASE_URL}logo-transparent-bg.png`} alt="BYzone construction" width={SIZES.logo.width} height={SIZES.logo.height} className="h-16 w-auto mb-4" />
-            <p className="text-gray-300 text-sm font-semibold">BYzone construction</p>
-            <p className="text-gray-400 text-sm mt-1">
-              Handyman · Windows &amp; Doors · Home Renovation
-            </p>
-            <p className="text-gray-500 text-sm mt-2">
-              Simple. Clean. Professional. Local service you can trust.
-            </p>
-          </div>
-
-          {/* Quick links */}
-          <div>
-            <h3 className="font-semibold text-white mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
-              {['about', 'services', 'gallery', 'reviews', 'contact'].map((id) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className="hover:text-white transition-colors duration-200 capitalize"
-                  >
-                    {id}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 className="font-semibold text-white mb-4">Contact Us</h3>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li className="flex items-center gap-2">
-                <FaPhone size={14} className="text-brand-green flex-shrink-0" />
-                <a href="tel:+15879986760" className="hover:text-white transition-colors duration-200">
-                  +1 587-998-6760
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <FaEnvelope size={14} className="text-brand-green flex-shrink-0" />
-                <a href="mailto:byzoneconstruction@gmail.com" className="hover:text-white transition-colors duration-200">
-                  byzoneconstruction@gmail.com
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <FaInstagram size={14} className="text-brand-green flex-shrink-0" />
-                <a
-                  href="https://www.instagram.com/BYZONE_CONSTRUCTION/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors duration-200"
-                >
-                  @BYZONE_CONSTRUCTION
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-10 pt-6 border-t border-gray-700 flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-gray-500">
-          <p>© {currentYear} BYzone construction. All rights reserved.</p>
-          <p>Serving the local community with quality home services.</p>
-        </div>
+  <footer className="bg-ink text-white/70">
+    <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <p className="display text-4xl text-white">BYzone construction</p>
+        <p className="mt-3 max-w-sm">
+          Custom windows, entry doors and patio doors in {AREAS.slice(0, -1).join(', ')} and {AREAS.at(-1)}.
+        </p>
+        <p className="display mt-4 text-2xl text-accent">{QUALITY_SLOGAN}</p>
       </div>
-    </footer>
+      <ul className="space-y-2">
+        {SERVICES.map(({ id, name, path }) => (
+          <li key={id}>
+            <a href={`${BASE}${path}/`} className={link}>{name}</a>
+          </li>
+        ))}
+        {NAV_ITEMS.filter(({ id }) => id !== 'services').map(({ label, id }) => (
+          <li key={id}>
+            <a href={href(id)} className={link}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <ul className="space-y-2">
+        <li><a href={PHONE_HREF} className={link}>{PHONE_DISPLAY}</a></li>
+        <li><a href={`mailto:${EMAIL}`} className={`${link} break-all`}>{EMAIL}</a></li>
+        <li>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={link}>
+            {INSTAGRAM_HANDLE}
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div className="wrap border-t border-white/15 py-5 text-sm">
+      © {new Date().getFullYear()} BYzone construction
+    </div>
+  </footer>
   );
 };
 
