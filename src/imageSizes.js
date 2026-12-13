@@ -5,7 +5,7 @@
 export const SIZES = {
   galleryThumb: { width: 600, height: 600 },
   galleryFull: { width: 1400, height: 1400 },
-  about: { width: 1200, height: 900 },
+  portrait: { width: 900, height: 1125 },
   hero: { width: 1920, height: 1080 },
   logo: { width: 267, height: 285 },
 };

@@ -3,7 +3,7 @@
 // then commit what lands in public/.
 //
 // The originals are portrait 3:4 straight off a phone, up to 3.4 MB each. The
-// grid crops them square and the About box crops them 4:3, so those crops are
+// grid crops them square and the About carousel crops them 4:5, so those crops are
 // baked in here rather than paid for in bytes and then thrown away by CSS.
 
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
@@ -57,7 +57,7 @@ const ICON_SIZES = [180, 512];
 const QUALITY = {
   galleryThumb: 74,
   galleryFull: 80,
-  about: 80,
+  portrait: 80,
   hero: 78,
 };
 const opts = (key) => ({ ...SIZES[key], quality: QUALITY[key] });
@@ -121,7 +121,7 @@ async function main() {
   for (const [i, file] of ABOUT.entries()) {
     const src = join(SRC_ABOUT, file);
     sourceBytes += await sizeOf(src);
-    outputBytes += await cover(src, join(OUT, 'about', `about-${i + 1}.webp`), opts('about'));
+    outputBytes += await cover(src, join(OUT, 'about', `portrait-${i + 1}.webp`), opts('portrait'));
   }
 
   const heroBytes = await cover(join(SRC_GALLERY, HERO_SOURCE), join(OUT, 'hero.webp'), opts('hero'));

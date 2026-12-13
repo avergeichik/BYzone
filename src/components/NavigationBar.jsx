@@ -1,144 +1,99 @@
-import React, { useState, useEffect } from 'react';
-import { FaBars, FaTimes } from 'react-icons/fa';
+import React, { useEffect, useRef, useState } from 'react';
+import { MdCall, MdClose, MdMenu } from 'react-icons/md';
 
 import { SIZES } from '../imageSizes';
+import { NAV_ITEMS, PHONE_DISPLAY, PHONE_HREF } from '../contact';
+import useSectionHref from '../useSectionHref';
 
-const NAV_ITEMS = [
-  { label: 'Home', id: 'home' },
-  { label: 'About', id: 'about' },
-  { label: 'Services', id: 'services' },
-  { label: 'Gallery', id: 'gallery' },
-  { label: 'Reviews', id: 'reviews' },
-  { label: 'Contact', id: 'contact' },
-];
+const Brand = ({ href }) => (
+  <a href={href('home')} className="flex shrink-0 items-center gap-2.5">
+    <img
+      src={`${import.meta.env.BASE_URL}logo-transparent-bg.png`}
+      alt=""
+      width={SIZES.logo.width}
+      height={SIZES.logo.height}
+      className="h-9 w-auto"
+    />
+    <span className="display text-xl text-primary min-[360px]:text-2xl">
+      BYzone <span className="font-medium text-on-surface">construction</span>
+    </span>
+  </a>
+);
 
 const NavigationBar = () => {
-  const [activeSection, setActiveSection] = useState('home');
-  const [menuOpen, setMenuOpen] = useState(false);
+  const drawer = useRef(null);
+  const href = useSectionHref();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px' }
-    );
-
-    NAV_ITEMS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      observer.disconnect();
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleNavClick = (e, id) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const closeDrawer = () => drawer.current?.close();
 
   return (
-    <nav
-      className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white/95 backdrop-blur shadow-md' : 'bg-white shadow-sm'
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] ${
+        scrolled ? 'bg-surface-container shadow-e2' : 'bg-surface'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, 'home')}
-            className="flex items-center space-x-2 flex-shrink-0"
-          >
-            <img src={`${import.meta.env.BASE_URL}logo-transparent-bg.png`} alt="BYzone construction" width={SIZES.logo.width} height={SIZES.logo.height} className="h-9 w-auto" />
-            <span className="font-bold text-brand-blue text-lg hidden sm:block">BYzone construction</span>
-          </a>
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <Brand href={href} />
 
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center space-x-1">
-            {NAV_ITEMS.map(({ label, id }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={(e) => handleNavClick(e, id)}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-                  activeSection === id
-                    ? 'text-brand-green font-semibold'
-                    : 'text-gray-600 hover:text-brand-blue'
-                }`}
-              >
-                {label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, 'contact')}
-              className="ml-4 px-4 py-2 rounded-md text-sm font-semibold text-white bg-brand-green hover:bg-brand-green-light transition-colors duration-200"
-            >
-              Get a Quote
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {NAV_ITEMS.map(({ label, id }) => (
+            <a key={id} href={href(id)} className="state rounded-full px-4 py-2 text-[15px] font-medium text-on-surface-variant">
+              {label}
             </a>
-          </div>
+          ))}
+        </nav>
 
-          {/* Mobile hamburger */}
+        <div className="flex items-center gap-2">
+          <a href={PHONE_HREF} className="state btn btn-filled !hidden !h-10 md:!inline-flex">
+            <MdCall size={18} aria-hidden="true" /> {PHONE_DISPLAY}
+          </a>
           <button
-            className="md:hidden p-2 rounded-md text-gray-600 hover:text-brand-blue"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label="Toggle menu"
+            type="button"
+            onClick={() => drawer.current?.showModal()}
+            aria-label="Open menu"
+            className="state grid h-12 w-12 place-items-center rounded-full lg:hidden"
           >
-            {menuOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
+            <MdMenu size={26} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 shadow-lg">
-          <div className="px-4 pt-2 pb-4 space-y-1">
-            {NAV_ITEMS.map(({ label, id }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={(e) => handleNavClick(e, id)}
-                className={`block px-4 py-3 rounded-md text-sm font-medium transition-colors duration-200 ${
-                  activeSection === id
-                    ? 'text-brand-green bg-green-50 font-semibold'
-                    : 'text-gray-700 hover:text-brand-blue hover:bg-gray-50'
-                }`}
-              >
-                {label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, 'contact')}
-              className="block mt-2 px-4 py-3 rounded-md text-sm font-semibold text-white bg-brand-green hover:bg-brand-green-light text-center transition-colors duration-200"
-            >
-              Get a Free Quote
+      {/* Material modal navigation drawer. <dialog> brings Escape and focus
+          handling with it. */}
+      <dialog
+        ref={drawer}
+        aria-label="Menu"
+        onClick={(e) => e.target === drawer.current && closeDrawer()}
+        className="m-0 ml-auto h-full max-h-none w-80 max-w-[85vw] rounded-l-2xl bg-surface p-0 text-on-surface"
+      >
+        <div className="flex h-full flex-col p-3">
+          <button
+            type="button"
+            onClick={closeDrawer}
+            aria-label="Close menu"
+            className="state mb-2 grid h-12 w-12 place-items-center self-end rounded-full"
+          >
+            <MdClose size={24} aria-hidden="true" />
+          </button>
+          {NAV_ITEMS.map(({ label, id }) => (
+            <a key={id} href={href(id)} onClick={closeDrawer} className="state rounded-full px-5 py-4 text-base font-medium">
+              {label}
             </a>
-          </div>
+          ))}
+          <a href={PHONE_HREF} className="state btn btn-filled mt-auto">
+            <MdCall size={18} aria-hidden="true" /> {PHONE_DISPLAY}
+          </a>
         </div>
-      )}
-    </nav>
+      </dialog>
+    </header>
   );
 };
 

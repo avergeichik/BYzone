@@ -1,28 +1,32 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 import HeroSection from '../components/sections/HeroSection';
-import AboutSection from '../components/sections/AboutSection';
+import OpeningSection from '../components/sections/OpeningSection';
 import ServicesSection from '../components/sections/ServicesSection';
+import SketchSection from '../components/sections/SketchSection';
 import GallerySection from '../components/sections/GallerySection';
+import AboutSection from '../components/sections/AboutSection';
 import ReviewsSection from '../components/sections/ReviewsSection';
-import WhyChooseUsSection from '../components/sections/WhyChooseUsSection';
 import ContactSection from '../components/sections/ContactSection';
 
 const Home = () => {
+  // What the sketch tool hands to the quote form.
+  const [draft, setDraft] = useState(null);
+
   return (
     <>
       <Helmet>
-        <title>BYzone construction — Windows &amp; Doors, Handyman, Home Renovation</title>
+        <title>BYzone construction — Custom Windows &amp; Doors in Ottawa</title>
         <meta
           name="description"
-          content="BYzone construction offers professional windows and doors installation, handyman services, and home renovation. Licensed and insured. Call for a free quote."
+          content="Custom windows, entry doors and patio doors, installed in Ottawa, Kanata, Stittsville and Barrhaven. Egress windows and concrete cutting. Fully insured, WSIB registered. Free quotes."
         />
-        <meta name="keywords" content="windows and doors installation, handyman services, home renovation, window replacement, door replacement, drywall repair, home maintenance" />
-        <meta property="og:title" content="BYzone construction — Windows &amp; Doors, Handyman, Home Renovation" />
+        <meta name="keywords" content="window installation, window replacement, entry doors, patio doors, egress windows, concrete cutting, bay windows, Ottawa, Kanata, Stittsville" />
+        <meta property="og:title" content="BYzone construction — Custom Windows &amp; Doors in Ottawa" />
         <meta
           property="og:description"
-          content="Professional windows &amp; doors, handyman, and home renovation services. Licensed, insured, and locally owned."
+          content="Custom windows, entry doors and patio doors. Quality your home deserves."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://byzoneconstruction.ca/" />
@@ -32,7 +36,7 @@ const Home = () => {
           '@context': 'https://schema.org',
           '@type': 'LocalBusiness',
           name: 'BYzone construction',
-          description: 'Handyman, home renovation, windows and doors services',
+          description: 'Custom windows, entry doors, patio doors, egress windows and concrete cutting',
           telephone: '+1 587-998-6760',
           email: 'byzoneconstruction@gmail.com',
           address: {
@@ -45,12 +49,13 @@ const Home = () => {
       </Helmet>
 
       <HeroSection />
-      <AboutSection />
-      <ServicesSection />
+      <OpeningSection />
+      <ServicesSection onUse={setDraft} />
+      <SketchSection onUse={setDraft} />
       <GallerySection />
+      <AboutSection />
       <ReviewsSection />
-      <WhyChooseUsSection />
-      <ContactSection />
+      <ContactSection draft={draft} />
     </>
   );
 };

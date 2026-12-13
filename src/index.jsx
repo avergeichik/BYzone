@@ -11,7 +11,7 @@ if (typeof window !== "undefined") {
 	const root = ReactDOM.createRoot(document.getElementById("root"));
 	root.render(
 		<HelmetProvider>
-			<Router>
+			<Router basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
 				<App />
 			</Router>
 		</HelmetProvider>
