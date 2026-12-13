@@ -77,6 +77,7 @@ src/components/sections/       One file per section of the home page
 src/services.js                Service lists, page text and FAQ
 src/photos.js                  Gallery photos: category and alt text
 src/contact.js                 Phone, email, service area, slogan
+src/business.js                Company data for search engines, incl. hours
 public/                        Copied verbatim into the build
 worker/                        Cloudflare Worker behind the quote form,
                                deployed separately — see worker/README.md

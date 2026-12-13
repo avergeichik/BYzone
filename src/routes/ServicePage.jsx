@@ -3,7 +3,8 @@ import { Helmet } from 'react-helmet-async';
 import { MdArrowForward, MdCall, MdExpandMore } from 'react-icons/md';
 
 import ContactSection from '../components/sections/ContactSection';
-import { AREAS, EMAIL, PHONE_DISPLAY, PHONE_HREF } from '../contact';
+import { BUSINESS } from '../business';
+import { PHONE_DISPLAY, PHONE_HREF } from '../contact';
 import { SERVICES, servicePhotos, photoOf } from '../services';
 
 const BASE = import.meta.env.BASE_URL;
@@ -34,14 +35,8 @@ const ServicePage = ({ id }) => {
           name: service.name,
           description: service.seo.description,
           url,
-          provider: {
-            '@type': 'LocalBusiness',
-            name: 'BYzone construction',
-            url: `${SITE}/`,
-            telephone: '+1 587-998-6760',
-            email: EMAIL,
-          },
-          areaServed: AREAS.map((name) => ({ '@type': 'City', name })),
+          provider: BUSINESS,
+          areaServed: BUSINESS.areaServed,
         })}</script>
       </Helmet>
 
