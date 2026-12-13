@@ -4,10 +4,12 @@ import { MdCall } from 'react-icons/md';
 
 import Home from './routes/Home';
 import ServicePage from './routes/ServicePage';
+import PrivacyPage from './routes/PrivacyPage';
 import NavigationBar from './components/NavigationBar';
 import Footer from './components/Footer';
 import { PHONE_HREF } from './contact';
 import { SERVICES } from './services';
+import useSectionHref from './useSectionHref';
 
 // Material ripple for anything carrying the `state` class.
 function useRipple() {
@@ -31,6 +33,7 @@ function useRipple() {
 
 function App() {
   useRipple();
+  const href = useSectionHref();
 
   return (
     <div className="flex min-h-screen flex-col pb-[4.5rem] md:pb-0">
@@ -41,6 +44,7 @@ function App() {
           {SERVICES.map((s) => (
             <Route key={s.id} path={`/${s.path}`} element={<ServicePage id={s.id} />} />
           ))}
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
@@ -51,7 +55,7 @@ function App() {
         <a href={PHONE_HREF} className="state btn btn-outlined">
           <MdCall size={20} aria-hidden="true" /> Call
         </a>
-        <a href="#contact" className="state btn btn-green">Get a Free Quote</a>
+        <a href={href('contact')} className="state btn btn-green">Get a Free Quote</a>
       </div>
     </div>
   );

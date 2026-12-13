@@ -1,6 +1,8 @@
 name = "byzone-quote"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
+# For Buffer, which encodes photo attachments without spending CPU time in JS.
+compatibility_flags = ["nodejs_compat"]
 
 # Plain configuration, safe to read. Secrets are set separately with
 # `wrangler secret put` and never appear in this file:

@@ -1,7 +1,8 @@
 // The site is static, so this worker is everything behind it.
 //
 //   POST /quote    a quote request, fanned out to Telegram and email in
-//                  parallel; one failing does not lose the other.
+//                  parallel; one failing does not lose the other. JSON, or
+//                  multipart when the visitor attached photos.
 //   GET  /reviews  the Google reviews the page shows, fetched here so the
 //                  API key stays out of the browser and so Google is called
 //                  a few times a day rather than once per visitor.
@@ -9,6 +10,8 @@
 // The site is static, so this is the only piece of the system that can hold a
 // secret. The Telegram bot token in particular must never reach the browser —
 // it grants full control of the bot.
+
+import { Buffer } from 'node:buffer';
 
 const LIMITS = {
   name: 100,
@@ -20,6 +23,11 @@ const LIMITS = {
 };
 
 const MAX_BODY_BYTES = 16 * 1024;
+
+// The form shrinks photos well below this before sending.
+const MAX_PHOTOS = 5;
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = MAX_PHOTOS * MAX_PHOTO_BYTES + MAX_BODY_BYTES;
 
 const json = (status, body, headers) =>
   new Response(JSON.stringify(body), {
@@ -74,7 +82,87 @@ function validate(payload) {
   return { fields };
 }
 
-async function sendTelegram(fields, env) {
+// Either shape of request, reduced to the text fields and the photos. Returns
+// { status, error } for anything that should be turned away.
+async function readRequest(request) {
+  const type = request.headers.get('Content-Type') || '';
+
+  if (!type.startsWith('multipart/form-data')) {
+    const body = await request.text();
+    if (body.length > MAX_BODY_BYTES) return { status: 413, error: 'Payload too large' };
+    try {
+      return { payload: JSON.parse(body), photos: [] };
+    } catch {
+      return { status: 400, error: 'Invalid JSON' };
+    }
+  }
+
+  const body = await request.arrayBuffer();
+  if (body.byteLength > MAX_UPLOAD_BYTES) return { status: 413, error: 'Payload too large' };
+
+  let form;
+  try {
+    form = await new Response(body, { headers: { 'Content-Type': type } }).formData();
+  } catch {
+    return { status: 400, error: 'Invalid form data' };
+  }
+
+  const files = form.getAll('photos');
+  if (files.length > MAX_PHOTOS) return { status: 400, error: 'Too many photos' };
+
+  const photos = [];
+  for (const [i, file] of files.entries()) {
+    if (typeof file === 'string') return { status: 400, error: 'Not a photo' };
+    if (file.size > MAX_PHOTO_BYTES) return { status: 413, error: 'Photo too large' };
+
+    // The form only ever sends JPEG. Going by the first bytes rather than the
+    // declared type keeps other files out of the group chat and the inbox.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+      return { status: 400, error: 'Not a photo' };
+    }
+
+    // The sender's filename is not passed on.
+    photos.push({ name: `photo-${i + 1}.jpg`, bytes });
+  }
+
+  return { payload: Object.fromEntries([...form].filter(([, value]) => typeof value === 'string')), photos };
+}
+
+async function callTelegram(env, method, init) {
+  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+    method: 'POST',
+    ...init,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Telegram ${response.status}: ${await response.text()}`);
+  }
+}
+
+// One photo and several go through different methods: an album needs two.
+async function sendTelegramPhotos(fields, photos, env) {
+  const caption = `Photos from ${fields.name}`;
+  const file = ({ bytes }) => new Blob([bytes], { type: 'image/jpeg' });
+  const form = new FormData();
+  form.append('chat_id', env.TELEGRAM_CHAT_ID);
+
+  if (photos.length === 1) {
+    form.append('caption', caption);
+    form.append('photo', file(photos[0]), photos[0].name);
+    return callTelegram(env, 'sendPhoto', { body: form });
+  }
+
+  form.append(
+    'media',
+    JSON.stringify(photos.map((_, i) => ({ type: 'photo', media: `attach://photo${i}`, ...(i === 0 && { caption }) })))
+  );
+  photos.forEach((photo, i) => form.append(`photo${i}`, file(photo), photo.name));
+  return callTelegram(env, 'sendMediaGroup', { body: form });
+}
+
+// Resolves to whether the photos, if any, arrived too.
+async function sendTelegram(fields, photos, env) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
     throw new Error('Telegram is not configured');
   }
@@ -87,12 +175,12 @@ async function sendTelegram(fields, env) {
     `<b>Email:</b> ${escapeHtml(fields.email)}`,
     fields.service ? `<b>Service:</b> ${escapeHtml(fields.service)}` : null,
     fields.preferredContact ? `<b>Prefers:</b> ${escapeHtml(fields.preferredContact)}` : null,
+    photos.length ? `<b>Photos:</b> ${photos.length}` : null,
     '',
     escapeHtml(fields.message || '(no message)'),
   ].filter((line) => line !== null);
 
-  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: 'POST',
+  await callTelegram(env, 'sendMessage', {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: env.TELEGRAM_CHAT_ID,
@@ -102,12 +190,20 @@ async function sendTelegram(fields, env) {
     }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Telegram ${response.status}: ${await response.text()}`);
+  if (!photos.length) return true;
+
+  // The request itself is already in the group, so a failure here must not
+  // mark the channel as failed.
+  try {
+    await sendTelegramPhotos(fields, photos, env);
+    return true;
+  } catch (error) {
+    console.error('telegram photos failed:', error);
+    return false;
   }
 }
 
-async function sendEmail(fields, env) {
+async function sendEmail(fields, photos, env) {
   if (!env.RESEND_API_KEY) throw new Error('Resend is not configured');
 
   const row = (label, value) =>
@@ -123,6 +219,7 @@ async function sendEmail(fields, env) {
         ${row('Email', fields.email)}
         ${fields.service ? row('Service', fields.service) : ''}
         ${fields.preferredContact ? row('Preferred contact', fields.preferredContact) : ''}
+        ${photos.length ? row('Photos', `${photos.length} attached`) : ''}
       </table>
       <p style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:12px 16px;
                 margin:16px 0 0;white-space:pre-wrap;font-size:15px;">${escapeHtml(
@@ -143,6 +240,10 @@ async function sendEmail(fields, env) {
       reply_to: fields.email,
       subject: `New quote request — ${fields.name}${fields.service ? ` (${fields.service})` : ''}`,
       html,
+      attachments: photos.map(({ name, bytes }) => ({
+        filename: name,
+        content: Buffer.from(bytes).toString('base64'),
+      })),
     }),
   });
 
@@ -233,15 +334,8 @@ export default {
 
     if (request.method !== 'POST') return json(405, { error: 'Method not allowed' }, cors);
 
-    const body = await request.text();
-    if (body.length > MAX_BODY_BYTES) return json(413, { error: 'Payload too large' }, cors);
-
-    let payload;
-    try {
-      payload = JSON.parse(body);
-    } catch {
-      return json(400, { error: 'Invalid JSON' }, cors);
-    }
+    const { payload, photos, status, error: rejected } = await readRequest(request);
+    if (rejected) return json(status, { error: rejected }, cors);
 
     // Second honeypot check. The form does this too, but the form is not the
     // only thing that can post here.
@@ -251,8 +345,8 @@ export default {
     if (error) return json(400, { error }, cors);
 
     const [telegram, email] = await Promise.allSettled([
-      sendTelegram(fields, env),
-      sendEmail(fields, env),
+      sendTelegram(fields, photos, env),
+      sendEmail(fields, photos, env),
     ]);
 
     for (const [channel, result] of [['telegram', telegram], ['email', email]]) {
@@ -267,6 +361,8 @@ export default {
     return json(200, {
       ok: true,
       delivered: { telegram: telegram.status === 'fulfilled', email: email.status === 'fulfilled' },
+      // False tells the form to ask for the photos by email instead.
+      photos: !photos.length || telegram.value === true || email.status === 'fulfilled',
     }, cors);
   },
 };

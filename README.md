@@ -4,8 +4,8 @@ Marketing site for BYzone construction — custom windows, entry doors, patio
 doors and egress windows in the Ottawa area.
 
 - Live: https://byzoneconstruction.ca/ (`www` redirects here)
-- Pages: the home page, `/windows/`, `/entry-doors/`, `/patio-doors/` and
-  `/egress-windows/`
+- Pages: the home page, `/windows/`, `/entry-doors/`, `/patio-doors/`,
+  `/egress-windows/` and `/privacy/`
 
 ## Stack
 
@@ -72,6 +72,7 @@ src/index.jsx                  Client entry plus the prerender() export
 src/App.jsx                    Shell: nav, routed content, footer
 src/routes/Home.jsx            The home page
 src/routes/ServicePage.jsx     Template for the four service pages
+src/routes/PrivacyPage.jsx     Privacy policy; update it when data handling changes
 src/components/sections/       One file per section of the home page
 src/services.js                Service lists, page text and FAQ
 src/photos.js                  Gallery photos: category and alt text
