@@ -90,7 +90,7 @@ Anything else comes back as `403 You can only send testing emails to your own
 email address`.
 
 So `QUOTE_TO_EMAIL` has to stay as the Resend account's own address for now.
-Once byzoneconstruction.ca transfers, verify it in Resend, change
+To lift this, verify byzoneconstruction.ca in Resend, change
 `QUOTE_FROM_EMAIL` to an address on that domain, and `QUOTE_TO_EMAIL` can
 become any comma-separated list.
 
