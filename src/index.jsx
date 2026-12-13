@@ -3,11 +3,13 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { initAnalytics } from "./analytics";
 import { BrowserRouter as Router } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 
 // Client-side render — skipped when the module is imported during prerendering
 if (typeof window !== "undefined") {
+	initAnalytics();
 	const root = ReactDOM.createRoot(document.getElementById("root"));
 	root.render(
 		<HelmetProvider>

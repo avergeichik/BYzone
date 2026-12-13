@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import PhotoPicker from '../PhotoPicker';
+import { leadSource, track } from '../../analytics';
 import preparePhoto, { MAX_PHOTOS } from '../../preparePhoto';
 import { SERVICE_OPTIONS } from '../../services';
 import { AREAS, EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_HREF } from '../../contact';
@@ -123,6 +124,7 @@ const ContactSection = ({ draft, defaultService = '' }) => {
       service,
       message: message.trim(),
       preferredContact,
+      source: leadSource(),
     };
 
     // Plain JSON unless there are files to carry.
@@ -140,6 +142,8 @@ const ContactSection = ({ draft, defaultService = '' }) => {
       if (response.ok) {
         const result = await response.json().catch(() => ({}));
         setSubmitStatus(result.photos === false ? 'no-photos' : 'success');
+        // GA4's own name for an enquiry. The service is all that goes with it.
+        track('generate_lead', { service: fields.service || 'not chosen' });
         resetForm();
       } else {
         setSubmitStatus('error');
