@@ -9,6 +9,7 @@ import GallerySection from '../components/sections/GallerySection';
 import AboutSection from '../components/sections/AboutSection';
 import ReviewsSection from '../components/sections/ReviewsSection';
 import ContactSection from '../components/sections/ContactSection';
+import { BUSINESS } from '../business';
 
 const Home = () => {
   // What the sketch tool hands to the quote form.
@@ -32,20 +33,7 @@ const Home = () => {
         <meta property="og:url" content="https://byzoneconstruction.ca/" />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="canonical" href="https://byzoneconstruction.ca/" />
-        <script type="application/ld+json">{JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'LocalBusiness',
-          name: 'BYzone construction',
-          description: 'Custom windows, entry doors, patio doors, egress windows and concrete cutting',
-          telephone: '+1 587-998-6760',
-          email: 'byzoneconstruction@gmail.com',
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'Ottawa',
-            addressRegion: 'ON',
-          },
-          sameAs: ['https://www.instagram.com/BYZONE_CONSTRUCTION/'],
-        })}</script>
+        <script type="application/ld+json">{JSON.stringify({ '@context': 'https://schema.org', ...BUSINESS })}</script>
       </Helmet>
 
       <HeroSection />
