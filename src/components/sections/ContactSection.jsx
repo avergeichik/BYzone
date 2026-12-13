@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import PhotoPicker from '../PhotoPicker';
+import preparePhoto, { MAX_PHOTOS } from '../../preparePhoto';
 import { SERVICE_OPTIONS } from '../../services';
 import { AREAS, EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_HREF } from '../../contact';
 
@@ -23,6 +25,47 @@ const ContactSection = ({ draft, defaultService = '' }) => {
   const [submitStatus, setSubmitStatus] = useState(null);
   // Honeypot: a field no person can see, so anything in it came from a bot.
   const [company, setCompany] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [addingPhotos, setAddingPhotos] = useState(false);
+  const [photoProblem, setPhotoProblem] = useState('');
+
+  // Previews hold memory until released, including on leaving the page.
+  const previews = useRef(new Set());
+  useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), []);
+
+  const releasePhoto = ({ url }) => {
+    URL.revokeObjectURL(url);
+    previews.current.delete(url);
+  };
+
+  const addPhotos = async (files) => {
+    const room = MAX_PHOTOS - photos.length;
+    let problem = files.length > room ? `Only ${MAX_PHOTOS} photos fit in one request.` : '';
+    setAddingPhotos(true);
+    setPhotoProblem('');
+
+    const added = [];
+    for (const file of files.slice(0, room)) {
+      try {
+        const blob = await preparePhoto(file);
+        const url = URL.createObjectURL(blob);
+        previews.current.add(url);
+        added.push({ id: url, url, blob });
+      } catch {
+        problem = `We could not read ${file.name}. Please try a JPG or PNG.`;
+      }
+    }
+
+    setPhotos((current) => [...current, ...added]);
+    setPhotoProblem(problem);
+    setAddingPhotos(false);
+  };
+
+  const removePhoto = (id) => {
+    photos.filter((photo) => photo.id === id).forEach(releasePhoto);
+    setPhotos((current) => current.filter((photo) => photo.id !== id));
+    setPhotoProblem('');
+  };
 
   // A sketch sent over from the drawing tool. It replaces an earlier sketch
   // but never anything the visitor typed themselves.
@@ -45,6 +88,9 @@ const ContactSection = ({ draft, defaultService = '' }) => {
     setService(defaultService);
     setMessage('');
     setPreferredContact('phone');
+    photos.forEach(releasePhoto);
+    setPhotos([]);
+    setPhotoProblem('');
   };
 
   const handleSubmit = async (e) => {
@@ -70,21 +116,30 @@ const ContactSection = ({ draft, defaultService = '' }) => {
     setIsLoading(true);
     setSubmitStatus(null);
 
+    const fields = {
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      service,
+      message: message.trim(),
+      preferredContact,
+    };
+
+    // Plain JSON unless there are files to carry.
+    let request = { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) };
+    if (photos.length) {
+      const body = new FormData();
+      Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+      photos.forEach(({ blob }, i) => body.append('photos', blob, `photo-${i + 1}.jpg`));
+      // No Content-Type here: the browser adds it, with the multipart boundary.
+      request = { body };
+    }
+
     try {
-      const response = await fetch(`${api}/quote`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-          service,
-          message: message.trim(),
-          preferredContact,
-        }),
-      });
+      const response = await fetch(`${api}/quote`, { method: 'POST', ...request });
       if (response.ok) {
-        setSubmitStatus('success');
+        const result = await response.json().catch(() => ({}));
+        setSubmitStatus(result.photos === false ? 'no-photos' : 'success');
         resetForm();
       } else {
         setSubmitStatus('error');
@@ -186,6 +241,14 @@ const ContactSection = ({ draft, defaultService = '' }) => {
               <label htmlFor="message">About your project *</label>
             </div>
 
+            <PhotoPicker
+              photos={photos}
+              busy={addingPhotos}
+              problem={photoProblem}
+              onAdd={addPhotos}
+              onRemove={removePhoto}
+            />
+
             <fieldset>
               <legend className="mb-2 text-sm text-on-surface-variant">Best way to reach you</legend>
               {/* Material segmented button */}
@@ -211,11 +274,12 @@ const ContactSection = ({ draft, defaultService = '' }) => {
               </div>
             </fieldset>
 
-            <button type="submit" disabled={isLoading} className="state btn btn-green !h-14 w-full !text-base disabled:opacity-60">
+            <button type="submit" disabled={isLoading || addingPhotos} className="state btn btn-green !h-14 w-full !text-base disabled:opacity-60">
               {isLoading ? 'Sending…' : 'Send request'}
             </button>
             <p className="text-center text-sm text-on-surface-variant">
-              This is a request for a quote, not a booked appointment. We will contact you to arrange the next step.
+              This is a request for a quote, not a booked appointment. We will contact you to arrange the next step.{' '}
+              <a href={`${import.meta.env.BASE_URL}privacy/`} className="underline underline-offset-4">Privacy Policy</a>
             </p>
           </form>
 
@@ -223,6 +287,12 @@ const ContactSection = ({ draft, defaultService = '' }) => {
             {submitStatus === 'success' && (
               <p className="mt-4 rounded bg-secondary-container p-4 font-medium text-on-secondary-container">
                 Sent. We’ll be in touch shortly.
+              </p>
+            )}
+            {submitStatus === 'no-photos' && (
+              <p className="mt-4 rounded bg-error-container p-4 text-error">
+                Your request was sent, but the photos did not go through. Please email them to{' '}
+                <a href={`mailto:${EMAIL}`} className="break-all font-semibold underline">{EMAIL}</a>.
               </p>
             )}
             {submitStatus === 'error' && (

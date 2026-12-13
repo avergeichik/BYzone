@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
         renderTarget: '#root',
         // The service pages are linked from the home page, but listing them
         // here means a page that loses its link is still built.
-        additionalPrerenderRoutes: ['/windows', '/entry-doors', '/patio-doors', '/egress-windows'],
+        additionalPrerenderRoutes: ['/windows', '/entry-doors', '/patio-doors', '/egress-windows', '/privacy'],
       }),
     ],
   }

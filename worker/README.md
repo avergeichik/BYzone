@@ -5,7 +5,7 @@ the site itself is static.
 
 | Route | |
 |---|---|
-| `POST /quote` | A quote request. Goes to the workers' Telegram group and to email, in parallel; one channel failing does not lose the other. |
+| `POST /quote` | A quote request, as JSON, or as multipart with up to five JPEG `photos`. Goes to the workers' Telegram group and to email, in parallel; one channel failing does not lose the other. |
 | `GET /reviews` | The Google reviews the page shows, cached for six hours. |
 
 The Telegram bot token must never reach a browser: it grants full control of
@@ -102,6 +102,9 @@ group as the primary channel and email as the written record.
 - **Both channels are tried in parallel.** One failing does not stop the other.
 - **Success means at least one channel worked.** A visitor is only told the
   request failed when it genuinely reached nobody.
+- **Photos are not stored.** They go to Telegram and into the email, and the
+  worker keeps nothing. If neither takes them, the response says
+  `photos: false` and the form asks the visitor to email them.
 - **A filled honeypot returns success without sending anything**, so a bot
   cannot tell its submission was dropped.
 - **Failures are logged**, visible with `npx wrangler tail`.

@@ -42,8 +42,9 @@ const Footer = () => {
         </li>
       </ul>
     </div>
-    <div className="wrap border-t border-white/15 py-5 text-sm">
-      © {new Date().getFullYear()} BYzone construction
+    <div className="wrap flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-white/15 py-5 text-sm">
+      <span>© {new Date().getFullYear()} BYzone construction</span>
+      <a href={`${BASE}privacy/`} className={link}>Privacy Policy</a>
     </div>
   </footer>
   );
