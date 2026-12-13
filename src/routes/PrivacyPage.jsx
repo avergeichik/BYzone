@@ -17,6 +17,7 @@ const SECTIONS = [
       'your name and email address',
       'your phone number, if you give it',
       'the service you chose, your message and how you prefer to be contacted',
+      'the ad or link that brought you to the site, when the web address shows it',
       'any photos you attach. They are resized in your browser before they are sent, which removes the location and camera details stored in them.',
     ],
     after: ['If you call, email or message us, we receive what you tell us that way.'],
@@ -32,6 +33,7 @@ const SECTIONS = [
     body: ['These services carry or store information so that the site and our replies work:'],
     list: [
       'Cloudflare receives the form and passes it on. It also counts visits to the site without using cookies.',
+      'Google Analytics measures how the site is used: pages viewed, the device and rough location, and actions such as tapping the phone number or sending the form. It does not receive what you type into the form.',
       'Telegram delivers the request to our team.',
       'Resend and Google (Gmail) deliver and store the email copy.',
       'GitHub hosts the website and may log visitors’ IP addresses.',
@@ -41,7 +43,9 @@ const SECTIONS = [
   },
   {
     title: 'Cookies',
-    body: ['This site does not set cookies to track you.'],
+    body: [
+      'Google Analytics stores cookies in your browser to tell visits apart. You can block or delete them in your browser settings, or install Google’s opt-out add-on from tools.google.com/dlpage/gaoptout. The site works without them.',
+    ],
   },
   {
     title: 'How long we keep it',

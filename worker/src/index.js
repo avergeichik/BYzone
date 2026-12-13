@@ -20,6 +20,7 @@ const LIMITS = {
   service: 80,
   message: 2000,
   preferredContact: 20,
+  source: 80,
 };
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -72,6 +73,7 @@ function validate(payload) {
     service: clean(payload.service, LIMITS.service),
     message: clean(payload.message, LIMITS.message),
     preferredContact: clean(payload.preferredContact, LIMITS.preferredContact),
+    source: clean(payload.source, LIMITS.source),
   };
 
   if (!fields.name) return { error: 'name is required' };
@@ -175,6 +177,7 @@ async function sendTelegram(fields, photos, env) {
     `<b>Email:</b> ${escapeHtml(fields.email)}`,
     fields.service ? `<b>Service:</b> ${escapeHtml(fields.service)}` : null,
     fields.preferredContact ? `<b>Prefers:</b> ${escapeHtml(fields.preferredContact)}` : null,
+    fields.source ? `<b>Came from:</b> ${escapeHtml(fields.source)}` : null,
     photos.length ? `<b>Photos:</b> ${photos.length}` : null,
     '',
     escapeHtml(fields.message || '(no message)'),
@@ -219,6 +222,7 @@ async function sendEmail(fields, photos, env) {
         ${row('Email', fields.email)}
         ${fields.service ? row('Service', fields.service) : ''}
         ${fields.preferredContact ? row('Preferred contact', fields.preferredContact) : ''}
+        ${fields.source ? row('Came from', fields.source) : ''}
         ${photos.length ? row('Photos', `${photos.length} attached`) : ''}
       </table>
       <p style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:12px 16px;
